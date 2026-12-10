@@ -1,0 +1,50 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:   # ручной запуск кнопкой в разделе Actions
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачать исходники
+        uses: actions/checkout@v4
+
+      - name: Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Установить Cordova
+        run: |
+          npm install -g cordova
+          cordova telemetry off
+
+      - name: Добавить Android-платформу
+        run: cordova platform add android
+
+      - name: Собрать APK
+        run: cordova build android
+
+      - name: Переименовать APK
+        run: |
+          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk \
+             PobegOtEpshteina-debug.apk
+
+      - name: Отдать APK как артефакт
+        uses: actions/upload-artifact@v4
+        with:
+          name: PobegOtEpshteina-APK
+          path: PobegOtEpshteina-debug.apk
+          retention-days: 30
